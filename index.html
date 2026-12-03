@@ -22,14 +22,6 @@
     .btn-press:active {
       transform: scale(0.96);
     }
-    /* Hide scrollbar for Chrome, Safari and Opera */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
   </style>
 </head>
 <body class="pb-24 max-w-md mx-auto min-h-screen shadow-sm bg-[#FDFBF7]">
@@ -79,7 +71,7 @@
     <button onclick="switchTab('feed')" id="tab-feed" class="py-3 text-center tab-active">喝奶 / 擠奶</button>
     <button onclick="switchTab('diaper')" id="tab-diaper" class="py-3 text-center">大小便 / 體溫</button>
     <button onclick="switchTab('sleep')" id="tab-sleep" class="py-3 text-center">睡眠 / 成長</button>
-    <button onclick="switchTab('history')" id="tab-history" class="py-3 text-center">紀錄 / 摘要</button>
+    <button onclick="switchTab('history')" id="tab-history" class="py-3 text-center">歷程 / 摘要</button>
   </nav>
 
   <!-- 主內容區 -->
@@ -88,13 +80,11 @@
     <!-- ==================== 1. 喝奶 / 擠奶 ==================== -->
     <section id="view-feed" class="space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-4">
-        <!-- 類型切換 -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button type="button" onclick="setFeedType('瓶餵')" id="btn-feed-bottle" class="py-2 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm">🍼 轉轉喝奶（瓶餵）</button>
           <button type="button" onclick="setFeedType('擠奶')" id="btn-feed-pump" class="py-2 rounded-lg text-sm font-medium text-slate-600">🤱 媽媽擠奶</button>
         </div>
 
-        <!-- 奶類選擇（瓶餵時顯示） -->
         <div id="milkSourceRow" class="space-y-1.5">
           <label class="text-xs font-semibold text-slate-600">奶類選擇</label>
           <div class="grid grid-cols-3 gap-2">
@@ -104,7 +94,6 @@
           </div>
         </div>
 
-        <!-- 容量控制 -->
         <div class="space-y-2">
           <div class="flex justify-between items-center">
             <label class="text-xs font-semibold text-slate-600">容量 (ml)</label>
@@ -126,7 +115,6 @@
           </div>
         </div>
 
-        <!-- 時間與備註 -->
         <div class="grid grid-cols-1 gap-3">
           <div>
             <label class="text-xs font-semibold text-slate-600">時間</label>
@@ -142,13 +130,20 @@
           儲存紀錄
         </button>
       </div>
+
+      <!-- 本頁快速預覽最近 3 筆喝奶/擠奶 -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-600">最近 3 筆喝奶 / 擠奶</span>
+          <button type="button" onclick="switchTab('history')" class="text-[11px] text-sky-600 font-medium">修改或查看全部 →</button>
+        </div>
+        <div id="miniFeedList" class="space-y-1.5 text-xs text-slate-600"></div>
+      </div>
     </section>
 
     <!-- ==================== 2. 大小便 / 體溫 ==================== -->
     <section id="view-diaper" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-4">
-
-        <!-- 小便選項 -->
         <div class="space-y-1.5">
           <label class="text-xs font-semibold text-slate-600">小便狀態</label>
           <div class="grid grid-cols-4 gap-2">
@@ -159,7 +154,6 @@
           </div>
         </div>
 
-        <!-- 大便顏色 -->
         <div class="space-y-1.5">
           <label class="text-xs font-semibold text-slate-600">大便顏色</label>
           <div class="grid grid-cols-3 gap-2">
@@ -180,14 +174,12 @@
               <span class="w-3 h-3 rounded-full bg-red-700"></span>黑便/血絲
             </button>
           </div>
-          <!-- 異常大便醫療警示 -->
           <div id="poopAlert" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs space-y-1">
             <div class="font-bold flex items-center gap-1">⚠️ 兒科就醫提醒</div>
             <p>灰白/陶土色或黑便/血絲便可能與膽道或腸胃道狀況有關。建議<strong>立即用手機清晰拍下尿布照片（連同白色尿布底色一起拍）</strong>，並儘速帶轉轉至兒科評估。</p>
           </div>
         </div>
 
-        <!-- 大便性狀（有大便時顯示） -->
         <div id="poopTextureRow" class="hidden space-y-1.5">
           <label class="text-xs font-semibold text-slate-600">大便性狀</label>
           <div class="grid grid-cols-4 gap-2">
@@ -198,7 +190,6 @@
           </div>
         </div>
 
-        <!-- 體溫量測（耳溫 / 腋溫切換） -->
         <div class="pt-2 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
@@ -227,7 +218,6 @@
           </div>
         </div>
 
-        <!-- 時間與備註 -->
         <div class="space-y-3">
           <div>
             <label class="text-xs font-semibold text-slate-600">時間</label>
@@ -258,7 +248,6 @@
           </div>
         </div>
 
-        <!-- 睡眠時間輸入區 -->
         <div id="sleepTimeSection" class="space-y-3">
           <div>
             <label class="text-xs font-semibold text-slate-600">入睡時間</label>
@@ -277,7 +266,6 @@
           </div>
         </div>
 
-        <!-- 成長測量輸入區 -->
         <div id="growthSection" class="hidden grid grid-cols-3 gap-2">
           <div>
             <label class="text-xs font-semibold text-slate-600">體重 (kg)</label>
@@ -304,15 +292,12 @@
       </div>
     </section>
 
-    <!-- ==================== 4. 紀錄 / 摘要 ==================== -->
+    <!-- ==================== 4. 歷程 / 摘要 ==================== -->
     <section id="view-history" class="hidden space-y-4">
-      <!-- 一鍵匯出給 Gemini 顧問 -->
       <div class="bg-gradient-to-br from-sky-600 to-cyan-700 rounded-2xl p-4 text-white shadow-md space-y-3">
-        <div class="flex items-start justify-between">
-          <div>
-            <h2 class="font-bold text-base">📋 顧問討論 / 兒科回診摘要</h2>
-            <p class="text-xs text-sky-100 mt-0.5">一鍵整理轉轉的奶量、排泄、體溫與睡眠趨勢，直接貼給 Gemini 討論</p>
-          </div>
+        <div>
+          <h2 class="font-bold text-base">📋 顧問討論 / 兒科回診摘要</h2>
+          <p class="text-xs text-sky-100 mt-0.5">一鍵整理轉轉的奶量、排泄、體溫與睡眠趨勢，直接貼給 Gemini 討論</p>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="copyReport(3)" class="py-2.5 px-3 rounded-xl bg-white text-sky-700 font-bold text-xs shadow-sm btn-press">
@@ -324,15 +309,26 @@
         </div>
       </div>
 
-      <!-- 時間軸篩選 -->
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-700">近期時間軸紀錄</h3>
-        <select id="historyFilter" onchange="renderHistory()" class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-600">
-          <option value="all">全部類別</option>
-          <option value="feed">喝奶 / 擠奶</option>
-          <option value="diaper">大小便 / 體溫</option>
-          <option value="sleep">睡眠 / 成長</option>
-        </select>
+      <!-- 歷程篩選列 -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-2xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-700">轉轉完整照護歷程（可編輯／刪除）</h3>
+          <span id="historyCountBadge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">共 0 筆</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="dateFilter" onchange="renderHistory()" class="text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50 text-slate-700 font-medium">
+            <option value="all">📅 全部日期</option>
+            <option value="today">📅 今天</option>
+            <option value="yesterday">📅 昨天</option>
+            <option value="7days">📅 近 7 天</option>
+          </select>
+          <select id="historyFilter" onchange="renderHistory()" class="text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50 text-slate-700 font-medium">
+            <option value="all">🗂️ 全部類別</option>
+            <option value="feed">🍼 喝奶 / 擠奶</option>
+            <option value="diaper">🧷 大小便 / 體溫</option>
+            <option value="sleep">🌙 睡眠 / 成長</option>
+          </select>
+        </div>
       </div>
 
       <div id="timelineList" class="space-y-2.5">
@@ -341,6 +337,21 @@
     </section>
 
   </main>
+
+  <!-- 編輯紀錄彈窗 -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-800" id="editModalTitle">✏️ 修改紀錄</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div id="editModalFields" class="space-y-3 text-xs"></div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeEditModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">取消</button>
+        <button type="button" onclick="confirmEditSave()" class="w-2/3 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-sm">儲存修改</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 設定彈窗 -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -386,7 +397,6 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
-    // 預設綁定你的 Google Apps Script 網址
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbxAnPhEXuFBZfqqSmLWxLp6mdG0nb9jL-IkK3dYXgoAb5gdpfc23MaI9-9Aj-By-PqO/exec";
 
     let appState = {
@@ -401,6 +411,7 @@
       poopTexture: "糊狀",
       tempMethod: "耳溫",
       sleepCategory: "日間小睡",
+      editingItem: null,
       records: {
         "喝奶與擠奶": [],
         "大小便與體溫": [],
@@ -408,7 +419,6 @@
       }
     };
 
-    // 初始化時間欄位為現在（台灣本地時間）
     function getLocalDateTimeString(dateObj = new Date()) {
       const offset = dateObj.getTimezoneOffset() * 60000;
       return new Date(dateObj - offset).toISOString().slice(0, 16);
@@ -422,7 +432,6 @@
       document.getElementById("sleepEnd").value = nowStr;
     }
 
-    // 分頁切換
     function switchTab(tab) {
       ["feed", "diaper", "sleep", "history"].forEach(t => {
         document.getElementById("view-" + t).classList.add("hidden");
@@ -488,7 +497,7 @@
 
       document.getElementById("feedNote").value = "";
       resetAllTimeInputs();
-      await saveRecord("喝奶與擠奶", record);
+      await sendCloudMutation("喝奶與擠奶", "create", record);
     }
 
     // ==================== 大小便 / 體溫控制 ====================
@@ -533,11 +542,7 @@
         alertBox.classList.add("hidden");
       } else {
         texRow.classList.remove("hidden");
-        if (color === "灰白/陶土色" || color === "黑便/血絲") {
-          alertBox.classList.remove("hidden");
-        } else {
-          alertBox.classList.add("hidden");
-        }
+        alertBox.classList.toggle("hidden", !(color === "灰白/陶土色" || color === "黑便/血絲"));
       }
     }
 
@@ -585,8 +590,7 @@
     function checkFever() {
       const val = parseFloat(document.getElementById("tempValue").value || "0");
       const threshold = appState.tempMethod === "耳溫" ? appState.earThreshold : appState.armpitThreshold;
-      const isFever = val >= threshold;
-      document.getElementById("feverAlert").classList.toggle("hidden", !isFever);
+      document.getElementById("feverAlert").classList.toggle("hidden", val < threshold);
     }
 
     async function submitDiaper() {
@@ -607,7 +611,7 @@
         "小便量": appState.urine,
         "大便顏色": appState.poopColor,
         "大便性狀": appState.poopColor === "無" ? "" : appState.poopTexture,
-        "腋溫(°C)": tempVal, // 沿用既有試算表欄位名稱並標註量測部位
+        "腋溫(°C)": tempVal,
         "備註": note,
         "記錄人": appState.recorder
       };
@@ -616,7 +620,7 @@
       document.getElementById("hasTempCheck").checked = false;
       toggleTempInput();
       resetAllTimeInputs();
-      await saveRecord("大小便與體溫", record);
+      await sendCloudMutation("大小便與體溫", "create", record);
     }
 
     // ==================== 睡眠 / 成長控制 ====================
@@ -680,10 +684,10 @@
 
       document.getElementById("sleepNote").value = "";
       resetAllTimeInputs();
-      await saveRecord("睡眠與狀態", record);
+      await sendCloudMutation("睡眠與狀態", "create", record);
     }
 
-    // ==================== 雲端雙向同步 ====================
+    // ==================== 雲端雙向同步（支援新增 / 修改 / 刪除） ====================
     function setSyncBadge(state, text) {
       const dot = document.getElementById("syncDot");
       const label = document.getElementById("syncStatusText");
@@ -700,23 +704,28 @@
       setSyncBadge("loading", "正在從雲端同步轉轉資料...");
 
       try {
-        const res = await fetch(appState.apiUrl);
+        const res = await fetch(appState.apiUrl + "?t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
         const json = await res.json();
         if (json.status === "success" && json.data) {
           appState.records = json.data;
           localStorage.setItem("zhuan_cached_records", JSON.stringify(json.data));
           updateDashboard();
+          renderMiniFeedList();
           renderHistory();
           const nowTime = new Date().toTimeString().slice(0, 5);
           setSyncBadge("ok", `雲端已同步 (${nowTime})・目前記錄人：${appState.recorder}`);
           if (showMsg) showToast("已更新至最新雲端紀錄");
         } else {
-          throw new Error("格式異常");
+          throw new Error("回傳格式異常");
         }
       } catch (err) {
         const cached = localStorage.getItem("zhuan_cached_records");
         if (cached) appState.records = JSON.parse(cached);
         updateDashboard();
+        renderMiniFeedList();
         renderHistory();
         setSyncBadge("err", "離線模式（暫存於本機）");
       } finally {
@@ -724,30 +733,193 @@
       }
     }
 
-    async function saveRecord(sheetName, record) {
-      // 樂觀更新本地 UI
+    async function sendCloudMutation(sheetName, action, record, id = null) {
       if (!appState.records[sheetName]) appState.records[sheetName] = [];
-      appState.records[sheetName].unshift(record);
+      const targetId = id || (record && record["紀錄ID"]);
+
+      // 樂觀更新本地狀態
+      if (action === "create") {
+        appState.records[sheetName].unshift(record);
+      } else if (action === "update") {
+        const idx = appState.records[sheetName].findIndex(r => String(r["紀錄ID"]) === String(targetId));
+        if (idx !== -1) appState.records[sheetName][idx] = { ...appState.records[sheetName][idx], ...record };
+      } else if (action === "delete") {
+        appState.records[sheetName] = appState.records[sheetName].filter(r => String(r["紀錄ID"]) !== String(targetId));
+      }
+
       localStorage.setItem("zhuan_cached_records", JSON.stringify(appState.records));
       updateDashboard();
+      renderMiniFeedList();
       renderHistory();
-      showToast("✅ 已記錄！正在同步至雲端...");
-      setSyncBadge("loading", "正在寫入 Google 試算表...");
+      setSyncBadge("loading", "正在同步變更至雲端試算表...");
 
       try {
-        await fetch(appState.apiUrl, {
+        const res = await fetch(appState.apiUrl, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sheet: sheetName, record: record })
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ sheet: sheetName, action: action, id: targetId, record: record })
         });
-        setTimeout(() => syncFromCloud(false), 1200);
+        const result = await res.json();
+        if (result.status === "success") {
+          const actionText = action === "create" ? "已寫入雲端" : action === "update" ? "修改已同步雲端" : "已從雲端刪除";
+          showToast(`✅ ${actionText}！`);
+          await syncFromCloud(false);
+        } else {
+          throw new Error(result.message || "雲端處理失敗");
+        }
       } catch (err) {
-        setSyncBadge("err", "雲端寫入失敗，已保存在手機");
+        console.error("Cloud mutation error:", err);
+        setSyncBadge("err", "雲端同步異常，請確認 Apps Script 是否已部署新版本");
+        showToast("⚠️ 雲端同步失敗，請確認網路或後端版本");
       }
     }
 
-    // ==================== 儀表板與時間軸計算 ====================
+    // ==================== 編輯與刪除互動邏輯 ====================
+    function openEditModal(sheetName, recordId) {
+      const list = appState.records[sheetName] || [];
+      const item = list.find(r => String(r["紀錄ID"]) === String(recordId));
+      if (!item) return;
+
+      appState.editingItem = { sheetName, record: { ...item } };
+      const container = document.getElementById("editModalFields");
+      document.getElementById("editModalTitle").innerText = `✏️ 修改${sheetName}紀錄`;
+
+      if (sheetName === "喝奶與擠奶") {
+        container.innerHTML = `
+          <div>
+            <label class="font-semibold text-slate-700">類型</label>
+            <select id="ed_type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="瓶餵" ${item["類型"] === "瓶餵" ? "selected" : ""}>瓶餵</option>
+              <option value="擠奶" ${item["類型"] === "擠奶" ? "selected" : ""}>擠奶</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">奶類</label>
+            <select id="ed_milk" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2">
+              <option value="母乳" ${item["奶類"] === "母乳" ? "selected" : ""}>母乳</option>
+              <option value="配方奶" ${item["奶類"] === "配方奶" ? "selected" : ""}>配方奶</option>
+              <option value="混合" ${item["奶類"] === "混合" ? "selected" : ""}>混合</option>
+              <option value="擠出母乳" ${item["奶類"] === "擠出母乳" ? "selected" : ""}>擠出母乳</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">容量 (ml)</label>
+            <input type="number" id="ed_vol" value="${item["容量(ml)"] || 0}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">時間</label>
+            <input type="datetime-local" id="ed_time" value="${(item["時間"] || "").replace(" ", "T").slice(0, 16)}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">備註</label>
+            <input type="text" id="ed_note" value="${item["備註"] || ""}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        `;
+      } else if (sheetName === "大小便與體溫") {
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-700">小便量</label>
+              <select id="ed_urine" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2">
+                ${["無", "少量", "正常", "大量"].map(v => `<option value="${v}" ${item["小便量"] === v ? "selected" : ""}>${v}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">大便顏色</label>
+              <select id="ed_pcolor" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2">
+                ${["無", "金黃色", "墨綠色", "黃褐色", "灰白/陶土色", "黑便/血絲"].map(v => `<option value="${v}" ${item["大便顏色"] === v ? "selected" : ""}>${v}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-700">大便性狀</label>
+              <select id="ed_ptex" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2">
+                ${["", "糊狀", "顆粒/軟便", "水便/稀便", "偏硬條狀"].map(v => `<option value="${v}" ${item["大便性狀"] === v ? "selected" : ""}>${v || "無"}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">體溫 (如 36.8 (耳溫))</label>
+              <input type="text" id="ed_temp" value="${item["腋溫(°C)"] || ""}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">時間</label>
+            <input type="datetime-local" id="ed_time" value="${(item["時間"] || "").replace(" ", "T").slice(0, 16)}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">備註</label>
+            <input type="text" id="ed_note" value="${item["備註"] || ""}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        `;
+      } else if (sheetName === "睡眠與狀態") {
+        container.innerHTML = `
+          <div>
+            <label class="font-semibold text-slate-700">類別</label>
+            <select id="ed_stype" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2">
+              ${["日間小睡", "夜間長睡", "身高體重測量", "疫苗 / 就醫備忘"].map(v => `<option value="${v}" ${item["類型"] === v ? "selected" : ""}>${v}</option>`).join("")}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-700">開始時間</label>
+              <input type="datetime-local" id="ed_start" value="${(item["開始時間"] || "").replace(" ", "T").slice(0, 16)}" class="mt-1 w-full rounded-xl border border-slate-200 px-2 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">時長 (分鐘)</label>
+              <input type="number" id="ed_dur" value="${item["時長(分鐘)"] || ""}" class="mt-1 w-full rounded-xl border border-slate-200 px-2 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">內容 / 備註</label>
+            <input type="text" id="ed_note" value="${item["備註"] || ""}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        `;
+      }
+
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+      appState.editingItem = null;
+    }
+
+    async function confirmEditSave() {
+      if (!appState.editingItem) return;
+      const { sheetName, record } = appState.editingItem;
+
+      if (sheetName === "喝奶與擠奶") {
+        record["類型"] = document.getElementById("ed_type").value;
+        record["奶類"] = document.getElementById("ed_milk").value;
+        record["容量(ml)"] = parseInt(document.getElementById("ed_vol").value || "0", 10);
+        record["時間"] = document.getElementById("ed_time").value.replace("T", " ");
+        record["備註"] = document.getElementById("ed_note").value.trim();
+      } else if (sheetName === "大小便與體溫") {
+        record["小便量"] = document.getElementById("ed_urine").value;
+        record["大便顏色"] = document.getElementById("ed_pcolor").value;
+        record["大便性狀"] = record["大便顏色"] === "無" ? "" : document.getElementById("ed_ptex").value;
+        record["腋溫(°C)"] = document.getElementById("ed_temp").value.trim();
+        record["時間"] = document.getElementById("ed_time").value.replace("T", " ");
+        record["備註"] = document.getElementById("ed_note").value.trim();
+      } else if (sheetName === "睡眠與狀態") {
+        record["類型"] = document.getElementById("ed_stype").value;
+        record["開始時間"] = document.getElementById("ed_start").value.replace("T", " ");
+        record["時長(分鐘)"] = document.getElementById("ed_dur").value;
+        record["備註"] = document.getElementById("ed_note").value.trim();
+      }
+
+      closeEditModal();
+      await sendCloudMutation(sheetName, "update", record, record["紀錄ID"]);
+    }
+
+    async function deleteRecord(sheetName, recordId) {
+      if (!confirm("確定要刪除這筆紀錄嗎？（雲端 Google 試算表也會同步刪除）")) return;
+      await sendCloudMutation(sheetName, "delete", null, recordId);
+    }
+
+    // ==================== 儀表板與歷程列表計算 ====================
     function parseDateSafe(str) {
       if (!str) return null;
       const d = new Date(str.toString().replace(" ", "T"));
@@ -792,16 +964,42 @@
       }
     }
 
+    function renderMiniFeedList() {
+      const container = document.getElementById("miniFeedList");
+      const feeds = (appState.records["喝奶與擠奶"] || []).slice(0, 3);
+      if (feeds.length === 0) {
+        container.innerHTML = `<div class="text-slate-400 py-1">尚無喝奶或擠奶紀錄</div>`;
+        return;
+      }
+      container.innerHTML = feeds.map(r => `
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-50 last:border-0">
+          <div>
+            <span class="font-bold ${r["類型"] === "瓶餵" ? "text-sky-700" : "text-emerald-700"}">${r["類型"]}</span>
+            <span class="ml-1 font-medium">${r["奶類"]} ${r["容量(ml)"]}ml</span>
+          </div>
+          <span class="text-slate-400 text-[11px]">${(r["時間"] || "").slice(5, 16)}</span>
+        </div>
+      `).join("");
+    }
+
     function renderHistory() {
-      const filter = document.getElementById("historyFilter").value;
+      const catFilter = document.getElementById("historyFilter").value;
+      const dateFilter = document.getElementById("dateFilter").value;
       const container = document.getElementById("timelineList");
+
+      const todayStr = getLocalDateTimeString().slice(0, 10);
+      const yesterdayStr = getLocalDateTimeString(new Date(Date.now() - 86400000)).slice(0, 10);
+      const sevenDaysCutoff = new Date(Date.now() - 7 * 86400000);
+
       let combined = [];
 
-      if (filter === "all" || filter === "feed") {
+      if (catFilter === "all" || catFilter === "feed") {
         (appState.records["喝奶與擠奶"] || []).forEach(r => {
           const isBottle = r["類型"] === "瓶餵";
           combined.push({
-            time: r["時間"],
+            id: r["紀錄ID"],
+            sheetName: "喝奶與擠奶",
+            time: (r["時間"] || "").toString(),
             badge: isBottle ? "🍼 喝奶" : "🤱 擠奶",
             badgeColor: isBottle ? "bg-sky-100 text-sky-700" : "bg-emerald-100 text-emerald-700",
             title: `${r["奶類"]} ${r["容量(ml)"]} ml`,
@@ -811,14 +1009,16 @@
         });
       }
 
-      if (filter === "all" || filter === "diaper") {
+      if (catFilter === "all" || catFilter === "diaper") {
         (appState.records["大小便與體溫"] || []).forEach(r => {
           const details = [];
           if (r["小便量"] && r["小便量"] !== "無") details.push(`小便:${r["小便量"]}`);
           if (r["大便顏色"] && r["大便顏色"] !== "無") details.push(`大便:${r["大便顏色"]}(${r["大便性狀"] || ""})`);
           if (r["腋溫(°C)"]) details.push(`體溫:${r["腋溫(°C)"]}°C`);
           combined.push({
-            time: r["時間"],
+            id: r["紀錄ID"],
+            sheetName: "大小便與體溫",
+            time: (r["時間"] || "").toString(),
             badge: "🧷 排泄/體溫",
             badgeColor: "bg-amber-100 text-amber-800",
             title: details.join("・") || "換尿布",
@@ -828,11 +1028,13 @@
         });
       }
 
-      if (filter === "all" || filter === "sleep") {
+      if (catFilter === "all" || catFilter === "sleep") {
         (appState.records["睡眠與狀態"] || []).forEach(r => {
           const durText = r["時長(分鐘)"] ? ` (${r["時長(分鐘)"]} 分鐘)` : "";
           combined.push({
-            time: r["開始時間"],
+            id: r["紀錄ID"],
+            sheetName: "睡眠與狀態",
+            time: (r["開始時間"] || "").toString(),
             badge: "🌙 睡眠/成長",
             badgeColor: "bg-indigo-100 text-indigo-700",
             title: `${r["類型"]}${durText}`,
@@ -842,24 +1044,43 @@
         });
       }
 
-      combined.sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+      combined = combined.filter(item => {
+        if (dateFilter === "today") return item.time.startsWith(todayStr);
+        if (dateFilter === "yesterday") return item.time.startsWith(yesterdayStr);
+        if (dateFilter === "7days") {
+          const d = parseDateSafe(item.time);
+          return !d || d >= sevenDaysCutoff;
+        }
+        return true;
+      });
+
+      combined.sort((a, b) => b.time.localeCompare(a.time));
+      document.getElementById("historyCountBadge").innerText = `共 ${combined.length} 筆`;
 
       if (combined.length === 0) {
-        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">目前尚無符合的紀錄</div>`;
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">此篩選條件下尚無紀錄</div>`;
         return;
       }
 
-      container.innerHTML = combined.slice(0, 40).map(item => `
+      container.innerHTML = combined.map(item => `
         <div class="bg-white rounded-xl p-3 border border-slate-100 shadow-2xs flex justify-between items-start gap-2">
-          <div class="space-y-1">
+          <div class="space-y-1 flex-1">
             <div class="flex items-center gap-2">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${item.badgeColor}">${item.badge}</span>
-              <span class="text-xs text-slate-400">${(item.time || "").slice(5, 16)}</span>
+              <span class="text-xs text-slate-400">${item.time.slice(0, 16)}</span>
+              <span class="text-[10px] text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded">${item.recorder || ""}</span>
             </div>
             <div class="text-sm font-bold text-slate-800">${item.title}</div>
             ${item.note ? `<div class="text-xs text-slate-500">備註：${item.note}</div>` : ""}
           </div>
-          <span class="text-[11px] text-slate-400 bg-slate-50 px-2 py-0.5 rounded shrink-0">${item.recorder || ""}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="openEditModal('${item.sheetName}', '${item.id}')" title="編輯" class="p-1.5 rounded-lg bg-slate-50 hover:bg-sky-50 text-slate-500 hover:text-sky-600 text-xs">
+              ✏️
+            </button>
+            <button type="button" onclick="deleteRecord('${item.sheetName}', '${item.id}')" title="刪除" class="p-1.5 rounded-lg bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs">
+              🗑️
+            </button>
+          </div>
         </div>
       `).join("");
     }
@@ -940,7 +1161,6 @@
       setTimeout(() => t.classList.add("hidden"), 2800);
     }
 
-    // 啟動初始化
     window.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       resetAllTimeInputs();
