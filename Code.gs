@@ -1,20 +1,24 @@
 /**
- * 《轉轉成長照護小幫手》Google Apps Script 完整雙向同步後端 (支援 新增 / 修改 / 刪除)
+ * 《轉轉成長照護小幫手》Google Apps Script 完整雙向同步後端 (支援 新增 / 批次匯入 / 修改 / 刪除)
  *
  * 部署方式：
  * 1. 開啟 Google Sheets 對應的 Apps Script 專案，貼上並覆蓋原有程式碼，按儲存。
  * 2. 點擊右上角「部署」→「管理部署作業」→ 點擊鉛筆編輯 → 版本選擇「新版本」→ 點擊「部署」。
- *    (或點「新增部署作業」→ 類型選「網頁應用程式」→ 執行身分「我」→ 誰可以存取「所有人」)
- *    注意：使用「管理部署作業 → 編輯 → 新版本」可沿用原本的 /exec 網址，無需更改前端！
+ *    (使用「管理部署作業 → 編輯 → 新版本」可沿用原本的 /exec 網址，無需更改前端！)
  */
 
 const SHEET_SCHEMAS = {
   "喝奶與擠奶": ["紀錄ID", "時間", "類型", "奶類", "容量(ml)", "備註", "記錄人"],
   "大小便與體溫": ["紀錄ID", "時間", "類型", "小便量", "大便顏色", "大便性狀", "腋溫(°C)", "備註", "記錄人"],
-  "睡眠與狀態": ["紀錄ID", "開始時間", "結束時間", "時長(分鐘)", "類型", "備註", "記錄人"]
+  "睡眠與狀態": ["紀錄ID", "開始時間", "結束時間", "時長(分鐘)", "類型", "備註", "記錄人"],
+  "歷史每日總表": [
+    "紀錄ID", "日期", "星期", "體重(g)", "最高體溫(°C)", "最低體溫(°C)", "量體溫次數",
+    "擠奶量(ml)", "擠奶次數", "喝奶量(ml)", "喝奶次數", "親餵次數", "親餵總分鐘",
+    "小便次數", "大便次數", "資料來源", "備註"
+  ]
 };
 
-const TIME_COLUMNS = { "時間": true, "開始時間": true, "結束時間": true };
+const TIME_COLUMNS = { "時間": "yyyy-MM-dd HH:mm", "開始時間": "yyyy-MM-dd HH:mm", "結束時間": "yyyy-MM-dd HH:mm", "日期": "yyyy-MM-dd" };
 const TZ = "Asia/Taipei";
 
 function jsonOutput(obj) {
@@ -34,7 +38,10 @@ function getOrCreateSheet(ss, sheetName) {
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight("bold")
+      .setBackground("#E0F2FE");
+    sheet.setFrozenRows(1);
   }
   return { sheet: sheet, headers: headers };
 }
@@ -42,7 +49,8 @@ function getOrCreateSheet(ss, sheetName) {
 function formatCellValue(header, val) {
   if (val === null || val === undefined) return "";
   if (val instanceof Date) {
-    return Utilities.formatDate(val, TZ, "yyyy-MM-dd HH:mm");
+    const fmt = TIME_COLUMNS[header] || "yyyy-MM-dd HH:mm";
+    return Utilities.formatDate(val, TZ, fmt);
   }
   return val;
 }
@@ -50,7 +58,6 @@ function formatCellValue(header, val) {
 function prepareCellForWrite(header, val) {
   if (val === null || val === undefined) return "";
   if (TIME_COLUMNS[header] && typeof val === "string" && val.trim() !== "") {
-    // 加上單引號前綴以純文字寫入，避免 Google Sheets 自動轉換時區
     return "'" + val.trim();
   }
   return val;
@@ -94,7 +101,7 @@ function doGet(e) {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(10000);
+    lock.waitLock(15000);
     const bodyText = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     const payload = JSON.parse(bodyText);
     const sheetName = payload.sheet;
@@ -106,6 +113,40 @@ function doPost(e) {
     const info = getOrCreateSheet(ss, sheetName);
     const sheet = info.sheet;
     const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+
+    if (action === "batchCreate") {
+      const records = Array.isArray(payload.records) ? payload.records : [];
+      if (records.length === 0) {
+        return jsonOutput({ status: "success", action: "batchCreate", inserted: 0, skipped: 0 });
+      }
+      const existingIds = {};
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        const idVals = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (let i = 0; i < idVals.length; i++) {
+          const idStr = String(idVals[i][0] || "").trim();
+          if (idStr) existingIds[idStr] = true;
+        }
+      }
+      const rowsToInsert = [];
+      let skipped = 0;
+      for (let i = 0; i < records.length; i++) {
+        const rec = records[i] || {};
+        const recId = String(rec["紀錄ID"] || "").trim();
+        if (recId && existingIds[recId]) {
+          skipped++;
+          continue;
+        }
+        if (recId) existingIds[recId] = true;
+        rowsToInsert.push(headers.map(function(h) {
+          return prepareCellForWrite(h, rec[h]);
+        }));
+      }
+      if (rowsToInsert.length > 0) {
+        sheet.getRange(sheet.getLastRow() + 1, 1, rowsToInsert.length, headers.length).setValues(rowsToInsert);
+      }
+      return jsonOutput({ status: "success", action: "batchCreate", inserted: rowsToInsert.length, skipped: skipped });
+    }
 
     if (action === "create") {
       const rowValues = headers.map(function(h) {
@@ -143,7 +184,6 @@ function doPost(e) {
 
     if (action === "delete") {
       let deletedCount = 0;
-      // 由下往上刪除，避免列號位移
       for (let i = idColumn.length - 1; i >= 0; i--) {
         if (String(idColumn[i][0]).trim() === targetId) {
           sheet.deleteRow(i + 2);

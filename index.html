@@ -296,15 +296,50 @@
       <div class="bg-gradient-to-br from-sky-600 to-cyan-700 rounded-2xl p-4 text-white shadow-md space-y-3">
         <div>
           <h2 class="font-bold text-base">📋 顧問討論 / 兒科回診摘要</h2>
-          <p class="text-xs text-sky-100 mt-0.5">一鍵整理轉轉的奶量、排泄、體溫與睡眠趨勢，直接貼給 Gemini 討論</p>
+          <p class="text-xs text-sky-100 mt-0.5">自動彙整即時紀錄與歷史每日總表（奶量、擠奶、排泄、體溫與體重），一鍵貼給 Gemini 討論</p>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="copyReport(3)" class="py-2.5 px-3 rounded-xl bg-white text-sky-700 font-bold text-xs shadow-sm btn-press">
-            複製近 3 日摘要
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="copyReport(3)" class="py-2.5 px-2 rounded-xl bg-white text-sky-700 font-bold text-xs shadow-sm btn-press">
+            近 3 日摘要
           </button>
-          <button type="button" onclick="copyReport(7)" class="py-2.5 px-3 rounded-xl bg-sky-800/60 hover:bg-sky-800 text-white border border-sky-400/40 font-bold text-xs btn-press">
-            複製近 7 日摘要
+          <button type="button" onclick="copyReport(7)" class="py-2.5 px-2 rounded-xl bg-sky-800/60 hover:bg-sky-800 text-white border border-sky-400/40 font-bold text-xs btn-press">
+            近 7 日摘要
           </button>
+          <button type="button" onclick="copyReport(30)" class="py-2.5 px-2 rounded-xl bg-sky-800/60 hover:bg-sky-800 text-white border border-sky-400/40 font-bold text-xs btn-press">
+            近 30 日摘要
+          </button>
+        </div>
+      </div>
+
+      <!-- 成長與近 14 日喝奶量趨勢看板 -->
+      <div id="babyTrendCard" class="bg-white rounded-2xl p-4 border border-sky-100 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">📈 哺育與成長趨勢摘要</h3>
+            <p id="babyTrendSubtitle" class="text-[11px] text-slate-500 mt-0.5">載入歷史總表後自動統計</p>
+          </div>
+          <span id="babyHistoryDaysBadge" class="text-[11px] bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full font-semibold">0 天</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-sky-50/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500">近7日日均喝奶</div>
+            <div id="stat7dDrink" class="text-sm font-bold text-sky-700 mt-0.5">-- ml</div>
+          </div>
+          <div class="bg-emerald-50/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500">近7日日均擠奶</div>
+            <div id="stat7dPump" class="text-sm font-bold text-emerald-700 mt-0.5">-- ml</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500">記錄體重範圍</div>
+            <div id="statWeightRange" class="text-xs font-bold text-amber-700 mt-1">--</div>
+          </div>
+        </div>
+        <div id="milkSparklineWrap" class="hidden pt-1">
+          <div class="flex justify-between items-center text-[10px] text-slate-500 mb-1">
+            <span>近 14 日每日喝奶量走勢</span>
+            <span id="milkSparklineRange"></span>
+          </div>
+          <div id="milkSparkline" class="w-full h-24 bg-sky-50/40 rounded-xl border border-sky-100 p-2"></div>
         </div>
       </div>
 
@@ -319,12 +354,14 @@
             <option value="today">📅 今天</option>
             <option value="yesterday">📅 昨天</option>
             <option value="7days">📅 近 7 天</option>
+            <option value="30days">📅 近 30 天</option>
           </select>
           <select id="historyFilter" onchange="renderHistory()" class="text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50 text-slate-700 font-medium">
             <option value="all">🗂️ 全部類別</option>
             <option value="feed">🍼 喝奶 / 擠奶</option>
             <option value="diaper">🧷 大小便 / 體溫</option>
             <option value="sleep">🌙 睡眠 / 成長</option>
+            <option value="daily">📊 歷史每日總表</option>
           </select>
         </div>
       </div>
@@ -430,7 +467,8 @@
       records: {
         "喝奶與擠奶": [],
         "大小便與體溫": [],
-        "睡眠與狀態": []
+        "睡眠與狀態": [],
+        "歷史每日總表": []
       }
     };
 
@@ -480,11 +518,25 @@
       return raw;
     }
 
+    function normalizeDateOnly(val) {
+      if (!val) return "";
+      const raw = String(val).trim();
+      if (!raw) return "";
+      if (/(Z|[+-]\d{2}:?\d{2})$/.test(raw) || raw.includes("GMT")) {
+        const d = new Date(raw);
+        if (!isNaN(d.getTime())) return getLocalDateTimeString(d).slice(0, 10);
+      }
+      const m = raw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      return raw.slice(0, 10);
+    }
+
     function normalizeCloudData(rawData) {
       const clean = {
         "喝奶與擠奶": [],
         "大小便與體溫": [],
-        "睡眠與狀態": []
+        "睡眠與狀態": [],
+        "歷史每日總表": []
       };
       if (!rawData || typeof rawData !== "object") return clean;
 
@@ -497,6 +549,7 @@
             if ("時間" in copy) copy["時間"] = normalizeTimeStr(copy["時間"]);
             if ("開始時間" in copy) copy["開始時間"] = normalizeTimeStr(copy["開始時間"]);
             if ("結束時間" in copy) copy["結束時間"] = normalizeTimeStr(copy["結束時間"]);
+            if ("日期" in copy) copy["日期"] = normalizeDateOnly(copy["日期"]);
             return copy;
           });
       });
@@ -1021,6 +1074,39 @@
             <input type="text" id="ed_note" value="${escapeHtml(item["備註"] || "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
           </div>
         `;
+      } else if (sheetName === "歷史每日總表") {
+        container.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-semibold text-slate-700">喝奶量 (ml)</label>
+              <input type="number" id="ed_d_drink" value="${escapeHtml(item["喝奶量(ml)"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">擠奶量 (ml)</label>
+              <input type="number" id="ed_d_pump" value="${escapeHtml(item["擠奶量(ml)"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">體重 (g)</label>
+              <input type="number" id="ed_d_weight" value="${escapeHtml(item["體重(g)"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">最高體溫 (°C)</label>
+              <input type="number" step="0.1" id="ed_d_tmax" value="${escapeHtml(item["最高體溫(°C)"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">小便次數</label>
+              <input type="number" id="ed_d_pee" value="${escapeHtml(item["小便次數"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">大便次數</label>
+              <input type="number" id="ed_d_poop" value="${escapeHtml(item["大便次數"] ?? "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">備註</label>
+            <input type="text" id="ed_note" value="${escapeHtml(item["備註"] || "")}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </div>
+        `;
       }
 
       document.getElementById("editModal").classList.remove("hidden");
@@ -1053,6 +1139,20 @@
         record["開始時間"] = document.getElementById("ed_start").value.replace("T", " ");
         record["時長(分鐘)"] = document.getElementById("ed_dur").value;
         record["備註"] = document.getElementById("ed_note").value.trim();
+      } else if (sheetName === "歷史每日總表") {
+        const dDrink = document.getElementById("ed_d_drink").value.trim();
+        const dPump = document.getElementById("ed_d_pump").value.trim();
+        const dWeight = document.getElementById("ed_d_weight").value.trim();
+        const dTmax = document.getElementById("ed_d_tmax").value.trim();
+        const dPee = document.getElementById("ed_d_pee").value.trim();
+        const dPoop = document.getElementById("ed_d_poop").value.trim();
+        record["喝奶量(ml)"] = dDrink !== "" ? parseInt(dDrink, 10) : "";
+        record["擠奶量(ml)"] = dPump !== "" ? parseInt(dPump, 10) : "";
+        record["體重(g)"] = dWeight !== "" ? parseInt(dWeight, 10) : "";
+        record["最高體溫(°C)"] = dTmax !== "" ? parseFloat(dTmax) : "";
+        record["小便次數"] = dPee !== "" ? parseInt(dPee, 10) : "";
+        record["大便次數"] = dPoop !== "" ? parseInt(dPoop, 10) : "";
+        record["備註"] = document.getElementById("ed_note").value.trim();
       }
 
       closeEditModal();
@@ -1068,10 +1168,18 @@
     function updateDashboard() {
       const todayPrefix = getLocalDateTimeString().slice(0, 10);
       const feeds = appState.records["喝奶與擠奶"] || [];
+      const dailies = appState.records["歷史每日總表"] || [];
 
       let todayDrink = 0;
       let todayPump = 0;
       let latestFeedDate = null;
+
+      // 若歷史總表含今日基準，納入累計
+      const todaySummary = dailies.find(r => normalizeDateOnly(r["日期"]) === todayPrefix);
+      if (todaySummary) {
+        todayDrink += parseInt(todaySummary["喝奶量(ml)"] || "0", 10) || 0;
+        todayPump += parseInt(todaySummary["擠奶量(ml)"] || "0", 10) || 0;
+      }
 
       feeds.forEach(item => {
         const tStr = normalizeTimeStr(item["時間"]);
@@ -1098,9 +1206,102 @@
         const hrs = Math.floor(diffMins / 60);
         const mins = diffMins % 60;
         document.getElementById("sinceLastFeed").innerText = hrs > 0 ? `${hrs}時${mins}分` : `${mins}分鐘`;
+      } else if (todaySummary && (parseInt(todaySummary["喝奶次數"] || "0", 10) > 0)) {
+        document.getElementById("sinceLastFeed").innerText = `今日已 ${todaySummary["喝奶次數"]} 餐`;
       } else {
         document.getElementById("sinceLastFeed").innerText = "尚無紀錄";
       }
+
+      renderBabyTrendCard();
+    }
+
+    function renderBabyTrendCard() {
+      const dailies = [...(appState.records["歷史每日總表"] || [])]
+        .sort((a, b) => normalizeDateOnly(b["日期"]).localeCompare(normalizeDateOnly(a["日期"])));
+      const badge = document.getElementById("babyHistoryDaysBadge");
+      const sub = document.getElementById("babyTrendSubtitle");
+      if (!badge) return;
+
+      badge.innerText = `共 ${dailies.length} 天`;
+      if (dailies.length === 0) {
+        sub.innerText = "尚無歷史每日總表資料";
+        document.getElementById("stat7dDrink").innerText = "-- ml";
+        document.getElementById("stat7dPump").innerText = "-- ml";
+        document.getElementById("statWeightRange").innerText = "--";
+        document.getElementById("milkSparklineWrap").classList.add("hidden");
+        return;
+      }
+
+      const oldest = normalizeDateOnly(dailies[dailies.length - 1]["日期"]);
+      const newest = normalizeDateOnly(dailies[0]["日期"]);
+      sub.innerText = `資料庫期間：${oldest} ～ ${newest}`;
+
+      // 近 7 日平均（排除今日未完整天數若已有超過 1 天，取近 7 個完整日）
+      const todayStr = getLocalDateTimeString().slice(0, 10);
+      const completeDays = dailies.filter(r => normalizeDateOnly(r["日期"]) !== todayStr && (parseInt(r["喝奶量(ml)"] || "0", 10) > 0));
+      const last7 = (completeDays.length >= 7 ? completeDays : dailies).slice(0, 7);
+      const avg7Drink = Math.round(last7.reduce((s, r) => s + (parseInt(r["喝奶量(ml)"] || "0", 10) || 0), 0) / (last7.length || 1));
+      const avg7Pump = Math.round(last7.reduce((s, r) => s + (parseInt(r["擠奶量(ml)"] || "0", 10) || 0), 0) / (last7.length || 1));
+
+      document.getElementById("stat7dDrink").innerText = `${avg7Drink} ml`;
+      document.getElementById("stat7dPump").innerText = `${avg7Pump} ml`;
+
+      const weightRows = dailies.filter(r => r["體重(g)"] !== "" && r["體重(g)"] != null);
+      if (weightRows.length >= 2) {
+        const wLatest = (parseFloat(weightRows[0]["體重(g)"]) / 1000).toFixed(2);
+        const wFirst = (parseFloat(weightRows[weightRows.length - 1]["體重(g)"]) / 1000).toFixed(2);
+        document.getElementById("statWeightRange").innerText = `${wFirst}→${wLatest}kg`;
+      } else if (weightRows.length === 1) {
+        document.getElementById("statWeightRange").innerText = `${(parseFloat(weightRows[0]["體重(g)"]) / 1000).toFixed(2)}kg`;
+      } else {
+        document.getElementById("statWeightRange").innerText = "--";
+      }
+
+      // 近 14 日喝奶量 SVG 折線圖（由舊到新）
+      const chartSource = completeDays.slice(0, 14).reverse();
+      const sparkWrap = document.getElementById("milkSparklineWrap");
+      const sparkEl = document.getElementById("milkSparkline");
+      if (chartSource.length < 2) {
+        sparkWrap.classList.add("hidden");
+        return;
+      }
+      sparkWrap.classList.remove("hidden");
+      const pts = chartSource.map(r => ({
+        v: parseInt(r["喝奶量(ml)"] || "0", 10) || 0,
+        d: normalizeDateOnly(r["日期"]).slice(5)
+      }));
+      const minV = Math.min(...pts.map(p => p.v));
+      const maxV = Math.max(...pts.map(p => p.v));
+      const pad = Math.max(40, Math.round((maxV - minV) * 0.25));
+      const yMin = Math.max(0, minV - pad);
+      const yMax = maxV + pad;
+      document.getElementById("milkSparklineRange").innerText = `${minV} ~ ${maxV} ml`;
+
+      const width = 320;
+      const height = 74;
+      const coords = pts.map((p, idx) => {
+        const x = 16 + (idx * (width - 32)) / (pts.length - 1);
+        const y = height - 16 - ((p.v - yMin) / (yMax - yMin || 1)) * (height - 28);
+        return { x: +x.toFixed(1), y: +y.toFixed(1), v: p.v, d: p.d };
+      });
+      const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
+      const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${height - 6} L ${coords[0].x} ${height - 6} Z`;
+      sparkEl.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284C7" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#0284C7" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#skyGrad)"></path>
+          <path d="${linePath}" fill="none" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path>
+          ${coords.map((c, idx) => `
+            <circle cx="${c.x}" cy="${c.y}" r="${idx === coords.length - 1 ? 3.8 : 2.5}" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"></circle>
+            ${(idx === 0 || idx === coords.length - 1) ? `<text x="${c.x}" y="${c.y - 6}" text-anchor="middle" font-size="9" fill="#0369A1" font-weight="600">${c.v}</text>` : ""}
+          `).join("")}
+        </svg>
+      `;
     }
 
     function renderMiniFeedList() {
@@ -1134,6 +1335,7 @@
       const todayStr = getLocalDateTimeString().slice(0, 10);
       const yesterdayStr = getLocalDateTimeString(new Date(Date.now() - 86400000)).slice(0, 10);
       const sevenDaysCutoff = new Date(Date.now() - 7 * 86400000);
+      const thirtyDaysCutoff = new Date(Date.now() - 30 * 86400000);
 
       let combined = [];
 
@@ -1147,6 +1349,7 @@
             badge: isBottle ? "🍼 喝奶" : "🤱 擠奶",
             badgeColor: isBottle ? "bg-sky-100 text-sky-700" : "bg-emerald-100 text-emerald-700",
             title: `${r["奶類"] || ""} ${r["容量(ml)"] || 0} ml`.trim(),
+            chips: [],
             note: r["備註"],
             recorder: r["記錄人"]
           });
@@ -1166,6 +1369,7 @@
             badge: "🧷 排泄/體溫",
             badgeColor: "bg-amber-100 text-amber-800",
             title: details.join("・") || "換尿布",
+            chips: [],
             note: r["備註"],
             recorder: r["記錄人"]
           });
@@ -1182,8 +1386,50 @@
             badge: "🌙 睡眠/成長",
             badgeColor: "bg-indigo-100 text-indigo-700",
             title: `${r["類型"] || ""}${durText}`,
+            chips: [],
             note: r["備註"],
             recorder: r["記錄人"]
+          });
+        });
+      }
+
+      if (catFilter === "all" || catFilter === "daily") {
+        (appState.records["歷史每日總表"] || []).forEach(r => {
+          const dateStr = normalizeDateOnly(r["日期"]);
+          const drinkMl = parseInt(r["喝奶量(ml)"] || "0", 10) || 0;
+          const drinkCnt = parseInt(r["喝奶次數"] || "0", 10) || 0;
+          const pumpMl = parseInt(r["擠奶量(ml)"] || "0", 10) || 0;
+          const pumpCnt = parseInt(r["擠奶次數"] || "0", 10) || 0;
+          const nurseCnt = parseInt(r["親餵次數"] || "0", 10) || 0;
+          const nurseMin = parseInt(r["親餵總分鐘"] || "0", 10) || 0;
+
+          const titleParts = [];
+          titleParts.push(`喝奶 ${drinkMl} ml${drinkCnt ? ` (${drinkCnt}次)` : ""}`);
+          if (pumpMl > 0 || pumpCnt > 0) titleParts.push(`擠奶 ${pumpMl} ml${pumpCnt ? ` (${pumpCnt}次)` : ""}`);
+          if (nurseCnt > 0) titleParts.push(`親餵 ${nurseCnt}次${nurseMin ? `/${nurseMin}分` : ""}`);
+
+          const chips = [];
+          if (r["體重(g)"] !== "" && r["體重(g)"] != null) chips.push(`⚖️ ${(parseFloat(r["體重(g)"]) / 1000).toFixed(2)}kg`);
+          if (r["最高體溫(°C)"] !== "" && r["最高體溫(°C)"] != null) {
+            const tMin = r["最低體溫(°C)"];
+            const tStr = (tMin !== "" && tMin != null && String(tMin) !== String(r["最高體溫(°C)"]))
+              ? `${tMin}–${r["最高體溫(°C)"]}°C` : `${r["最高體溫(°C)"]}°C`;
+            chips.push(`🌡️ ${tStr}`);
+          }
+          if (r["小便次數"] !== "" && r["小便次數"] != null) chips.push(`💧 尿 ${r["小便次數"]}次`);
+          if (r["大便次數"] !== "" && r["大便次數"] != null) chips.push(`💩 便 ${r["大便次數"]}次`);
+
+          combined.push({
+            id: r["紀錄ID"],
+            sheetName: "歷史每日總表",
+            time: `${dateStr} 00:00`,
+            displayTime: `${dateStr} ${r["星期"] || ""}`.trim(),
+            badge: "📊 每日總表",
+            badgeColor: "bg-cyan-100 text-cyan-800",
+            title: titleParts.join("・"),
+            chips: chips,
+            note: r["備註"],
+            recorder: r["資料來源"] || "歷史匯入"
           });
         });
       }
@@ -1194,6 +1440,10 @@
         if (dateFilter === "7days") {
           const d = parseDateSafe(item.time);
           return !d || d >= sevenDaysCutoff;
+        }
+        if (dateFilter === "30days") {
+          const d = parseDateSafe(item.time);
+          return !d || d >= thirtyDaysCutoff;
         }
         return true;
       });
@@ -1211,10 +1461,11 @@
           <div class="space-y-1 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${item.badgeColor}">${escapeHtml(item.badge)}</span>
-              <span class="text-xs text-slate-400">${escapeHtml(item.time.slice(0, 16))}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(item.displayTime || item.time.slice(0, 16))}</span>
               <span class="text-[10px] text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded">${escapeHtml(item.recorder || "")}</span>
             </div>
             <div class="text-sm font-bold text-slate-800">${escapeHtml(item.title)}</div>
+            ${item.chips && item.chips.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${item.chips.map(c => `<span class="text-[10px] bg-slate-50 border border-slate-200/80 text-slate-600 px-1.5 py-0.5 rounded-md">${escapeHtml(c)}</span>`).join("")}</div>` : ""}
             ${item.note ? `<div class="text-xs text-slate-500">備註：${escapeHtml(item.note)}</div>` : ""}
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -1229,29 +1480,88 @@
       `).join("");
     }
 
-    // ==================== 一鍵複製摘要給 Gemini ====================
+    // ==================== 一鍵複製摘要給 Gemini（自動合併即時紀錄與歷史總表） ====================
     function copyReport(days) {
-      const cutoff = new Date(Date.now() - days * 86400000);
-      const feeds = (appState.records["喝奶與擠奶"] || []).filter(r => (parseDateSafe(normalizeTimeStr(r["時間"])) || new Date()) >= cutoff);
-      const diapers = (appState.records["大小便與體溫"] || []).filter(r => (parseDateSafe(normalizeTimeStr(r["時間"])) || new Date()) >= cutoff);
-      const sleeps = (appState.records["睡眠與狀態"] || []).filter(r => (parseDateSafe(normalizeTimeStr(r["開始時間"])) || new Date()) >= cutoff);
+      const cutoffDate = new Date(Date.now() - (days - 1) * 86400000);
+      const cutoffStr = getLocalDateTimeString(cutoffDate).slice(0, 10);
 
-      const drinkRecords = feeds.filter(r => r["類型"] === "瓶餵");
-      const totalDrink = drinkRecords.reduce((s, r) => s + parseInt(r["容量(ml)"] || "0", 10), 0);
-      const avgDailyDrink = Math.round(totalDrink / days);
+      const feeds = (appState.records["喝奶與擠奶"] || []).filter(r => normalizeTimeStr(r["時間"]).slice(0, 10) >= cutoffStr);
+      const diapers = (appState.records["大小便與體溫"] || []).filter(r => normalizeTimeStr(r["時間"]).slice(0, 10) >= cutoffStr);
+      const sleeps = (appState.records["睡眠與狀態"] || []).filter(r => normalizeTimeStr(r["開始時間"]).slice(0, 10) >= cutoffStr);
+      const dailies = (appState.records["歷史每日總表"] || [])
+        .filter(r => normalizeDateOnly(r["日期"]) >= cutoffStr)
+        .sort((a, b) => normalizeDateOnly(b["日期"]).localeCompare(normalizeDateOnly(a["日期"])));
 
-      const peeCount = diapers.filter(r => r["小便量"] && r["小便量"] !== "無").length;
-      const poopList = diapers.filter(r => r["大便顏色"] && r["大便顏色"] !== "無").map(r => `${normalizeTimeStr(r["時間"]).slice(5, 16)} ${r["大便顏色"]}/${r["大便性狀"]}`);
-      const tempList = diapers.filter(r => r["腋溫(°C)"]).map(r => `${normalizeTimeStr(r["時間"]).slice(5, 16)} ${r["腋溫(°C)"]}°C`);
+      // 合併每日統計
+      const byDay = {};
+      const ensureDay = d => {
+        if (!byDay[d]) byDay[d] = { drink: 0, drinkCnt: 0, pump: 0, nurseCnt: 0, nurseMin: 0, pee: 0, poop: 0, temps: [] };
+        return byDay[d];
+      };
+
+      dailies.forEach(r => {
+        const day = ensureDay(normalizeDateOnly(r["日期"]));
+        day.drink += parseInt(r["喝奶量(ml)"] || "0", 10) || 0;
+        day.drinkCnt += parseInt(r["喝奶次數"] || "0", 10) || 0;
+        day.pump += parseInt(r["擠奶量(ml)"] || "0", 10) || 0;
+        day.nurseCnt += parseInt(r["親餵次數"] || "0", 10) || 0;
+        day.nurseMin += parseInt(r["親餵總分鐘"] || "0", 10) || 0;
+        day.pee += parseInt(r["小便次數"] || "0", 10) || 0;
+        day.poop += parseInt(r["大便次數"] || "0", 10) || 0;
+        if (r["最高體溫(°C)"] !== "" && r["最高體溫(°C)"] != null) day.temps.push(`${r["最高體溫(°C)"]}°C`);
+      });
+
+      feeds.forEach(r => {
+        const dStr = normalizeTimeStr(r["時間"]).slice(0, 10);
+        if (!dStr) return;
+        const day = ensureDay(dStr);
+        const vol = parseInt(r["容量(ml)"] || "0", 10) || 0;
+        if (r["類型"] === "瓶餵") { day.drink += vol; day.drinkCnt += 1; }
+        if (r["類型"] === "擠奶") { day.pump += vol; }
+      });
+
+      diapers.forEach(r => {
+        const dStr = normalizeTimeStr(r["時間"]).slice(0, 10);
+        if (!dStr) return;
+        const day = ensureDay(dStr);
+        if (r["小便量"] && r["小便量"] !== "無") day.pee += 1;
+        if (r["大便顏色"] && r["大便顏色"] !== "無") day.poop += 1;
+        if (r["腋溫(°C)"]) day.temps.push(`${r["腋溫(°C)"]}°C`);
+      });
+
+      const dayKeys = Object.keys(byDay).sort().reverse();
+      const totalDrink = dayKeys.reduce((s, d) => s + byDay[d].drink, 0);
+      const totalDrinkCnt = dayKeys.reduce((s, d) => s + byDay[d].drinkCnt, 0);
+      const totalPump = dayKeys.reduce((s, d) => s + byDay[d].pump, 0);
+      const totalPee = dayKeys.reduce((s, d) => s + byDay[d].pee, 0);
+      const totalPoop = dayKeys.reduce((s, d) => s + byDay[d].poop, 0);
+      const activeDays = dayKeys.length || 1;
+      const avgDailyDrink = Math.round(totalDrink / activeDays);
+      const avgDailyPump = Math.round(totalPump / activeDays);
+
+      const dailyLines = dayKeys.slice(0, Math.min(days, 14)).map(d => {
+        const x = byDay[d];
+        const tTxt = x.temps.length ? `・體溫 ${x.temps[0]}` : "";
+        return `${d.slice(5)}：喝奶 ${x.drink}ml(${x.drinkCnt}次) / 擠奶 ${x.pump}ml / 尿${x.pee}・便${x.poop}${tTxt}`;
+      });
+
+      const allWeights = (appState.records["歷史每日總表"] || [])
+        .filter(r => r["體重(g)"] !== "" && r["體重(g)"] != null)
+        .sort((a, b) => normalizeDateOnly(b["日期"]).localeCompare(normalizeDateOnly(a["日期"])));
+      const weightLine = allWeights.length >= 2
+        ? `${normalizeDateOnly(allWeights[allWeights.length - 1]["日期"])} ${(allWeights[allWeights.length - 1]["體重(g)"] / 1000).toFixed(2)}kg → ${normalizeDateOnly(allWeights[0]["日期"])} ${(allWeights[0]["體重(g)"] / 1000).toFixed(2)}kg`
+        : (allWeights.length === 1 ? `${(allWeights[0]["體重(g)"] / 1000).toFixed(2)}kg` : "尚無體重紀錄");
+
       const sleepList = sleeps.map(r => `${normalizeTimeStr(r["開始時間"]).slice(5, 16)} ${r["類型"]}${r["時長(分鐘)"] ? `(${r["時長(分鐘)"]}分)` : ""} ${r["備註"] || ""}`);
 
       const summary = [
         `【轉轉（2026/09 男寶）近 ${days} 日照護數據摘要】`,
-        `1. 喝奶統計：共 ${drinkRecords.length} 餐，總奶量 ${totalDrink} ml（平均每日約 ${avgDailyDrink} ml）`,
-        `2. 排泄狀況：小便共 ${peeCount} 次；大便共 ${poopList.length} 次` + (poopList.length ? `\n   - 明細：${poopList.join("；")}` : ""),
-        `3. 體溫紀錄：` + (tempList.length ? tempList.join("；") : "近幾日無異常發燒紀錄"),
-        `4. 睡眠與成長備忘：` + (sleepList.length ? `\n   - ${sleepList.slice(0, 10).join("\n   - ")}` : "尚無明細"),
-        `\n請幫我根據以上數據，分析轉轉目前的喝奶量、排泄與作息狀況，並給我接下來的照護建議：`
+        `1. 喝奶與擠奶統計（涵蓋 ${dayKeys.length} 天）：總喝奶 ${totalDrink} ml（共 ${totalDrinkCnt} 餐，日均約 ${avgDailyDrink} ml）；總擠奶 ${totalPump} ml（日均約 ${avgDailyPump} ml）`,
+        `2. 排泄統計：小便共 ${totalPee} 次（日均 ${(totalPee / activeDays).toFixed(1)} 次）；大便共 ${totalPoop} 次（日均 ${(totalPoop / activeDays).toFixed(1)} 次）`,
+        `3. 歷史體重紀錄：${weightLine}`,
+        `4. 近期每日明細：` + (dailyLines.length ? `\n   - ${dailyLines.join("\n   - ")}` : "尚無明細"),
+        `5. 睡眠與備忘：` + (sleepList.length ? `\n   - ${sleepList.slice(0, 8).join("\n   - ")}` : "尚無新增明細"),
+        `\n請幫我根據以上數據，分析轉轉目前的喝奶量、排泄與成長趨勢，並給我接下來的照護建議：`
       ].join("\n");
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
