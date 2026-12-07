@@ -27,12 +27,17 @@
       -webkit-appearance: none;
       margin: 0;
     }
+    .clock-dial {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
   </style>
 </head>
 <body class="pb-24 max-w-md mx-auto min-h-screen shadow-sm bg-[#FDFBF7]">
 
-  <!-- 統一精簡頂部固定區（標題列 + 頁籤合一，零重疊、釋放手機可視空間） -->
-  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-2xs">
+  <!-- 頂部固定區 -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-sm">
     <header class="px-4 py-2.5 flex items-center justify-between border-b border-sky-100/80">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
@@ -65,24 +70,24 @@
   <!-- 主內容區 -->
   <main class="p-4 space-y-4">
 
-    <!-- 今日核心摘要看板（2x2 清晰顯示今日喝奶餐數與總量、大小便次數、今日擠奶與昨日參考） -->
+    <!-- 今日核心摘要看板 -->
     <section class="grid grid-cols-2 gap-2.5">
-      <div class="bg-white rounded-2xl p-3 border border-sky-100 shadow-2xs">
+      <div class="bg-white rounded-2xl p-3 border border-sky-100 shadow-sm">
         <div class="text-[11px] text-slate-500">🍼 今日喝奶</div>
         <div id="todayFeedSummary" class="text-base font-bold text-sky-700 mt-0.5">0 餐・0 ml</div>
-        <div id="todayFeedSub" class="text-[11px] text-slate-400 mt-0.5 truncate">距上一餐：尚無紀錄</div>
+        <div id="todayFeedSub" class="text-[11px] text-slate-400 mt-0.5 truncate">載入中...</div>
       </div>
-      <div class="bg-white rounded-2xl p-3 border border-amber-100 shadow-2xs">
+      <div class="bg-white rounded-2xl p-3 border border-amber-100 shadow-sm">
         <div class="text-[11px] text-slate-500">🧷 今日大小便</div>
         <div id="todayDiaperSummary" class="text-base font-bold text-amber-700 mt-0.5">尿 0 次・便 0 次</div>
         <div id="todayTempSub" class="text-[11px] text-slate-400 mt-0.5 truncate">今日體溫：尚無紀錄</div>
       </div>
-      <div class="bg-white rounded-2xl p-3 border border-emerald-100 shadow-2xs">
-        <div class="text-[11px] text-slate-500">🤱 今日擠奶（供明日用）</div>
+      <div class="bg-white rounded-2xl p-3 border border-emerald-100 shadow-sm">
+        <div class="text-[11px] text-slate-500">🤱 今日擠奶</div>
         <div id="todayPumpSummary" class="text-base font-bold text-emerald-700 mt-0.5">0 ml・0 次</div>
         <div id="yesterdayPumpSub" class="text-[11px] text-slate-400 mt-0.5 truncate">昨日擠奶：-- ml</div>
       </div>
-      <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-2xs">
+      <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-sm">
         <div class="text-[11px] text-slate-500">⏱️ 距上一餐</div>
         <div id="sinceLastFeed" class="text-base font-bold text-indigo-700 mt-0.5">--</div>
         <div id="lastFeedDetailSub" class="text-[11px] text-slate-400 mt-0.5 truncate">載入中...</div>
@@ -93,12 +98,12 @@
     <section id="view-feed" class="space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-4">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
-          <button type="button" onclick="setFeedType('瓶餵')" id="btn-feed-bottle" class="py-2.5 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm">🍼 轉轉喝奶（瓶餵）</button>
+          <button type="button" onclick="setFeedType('瓶餵')" id="btn-feed-bottle" class="py-2.5 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm">🍼 轉轉喝奶</button>
           <button type="button" onclick="setFeedType('擠奶')" id="btn-feed-pump" class="py-2.5 rounded-lg text-sm font-medium text-slate-600">🤱 媽媽擠奶</button>
         </div>
 
         <div id="milkSourceRow" class="space-y-1.5">
-          <label class="text-xs font-semibold text-slate-600">奶類選擇</label>
+          <label class="text-xs font-semibold text-slate-600">奶類</label>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" onclick="setMilkSource('母乳')" id="src-breast" class="py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-700 text-sm font-bold">母乳</button>
             <button type="button" onclick="setMilkSource('配方奶')" id="src-formula" class="py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium">配方奶</button>
@@ -107,41 +112,38 @@
         </div>
 
         <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-600">容量 (ml)</label>
-            <span class="text-[11px] text-slate-400">支援單手微調</span>
-          </div>
+          <label class="text-xs font-semibold text-slate-600">容量 (ml)</label>
           <div class="flex items-center justify-between bg-sky-50/60 rounded-2xl p-2.5 border border-sky-100">
             <div class="flex gap-1.5">
-              <button type="button" onclick="adjustVolume(-20)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-2xs btn-press">-20</button>
-              <button type="button" onclick="adjustVolume(-10)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-2xs btn-press">-10</button>
+              <button type="button" onclick="adjustVolume(-20)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-sm btn-press">-20</button>
+              <button type="button" onclick="adjustVolume(-10)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-sm btn-press">-10</button>
             </div>
             <div class="flex items-baseline justify-center gap-0.5 min-w-[78px]">
-              <input type="number" inputmode="numeric" id="feedVolume" value="150" class="w-16 text-center text-2xl font-bold text-sky-800 bg-transparent focus:outline-none" />
+              <input type="number" inputmode="numeric" id="feedVolume" value="150" oninput="appState.feedVolumeManuallyEdited = true" class="w-16 text-center text-2xl font-bold text-sky-800 bg-transparent focus:outline-none" />
               <span class="text-xs text-slate-500 font-medium">ml</span>
             </div>
             <div class="flex gap-1.5">
-              <button type="button" onclick="adjustVolume(10)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-sky-700 font-bold text-sm shadow-2xs btn-press">+10</button>
-              <button type="button" onclick="adjustVolume(20)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-sky-700 font-bold text-sm shadow-2xs btn-press">+20</button>
+              <button type="button" onclick="adjustVolume(10)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-sky-700 font-bold text-sm shadow-sm btn-press">+10</button>
+              <button type="button" onclick="adjustVolume(20)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-sky-700 font-bold text-sm shadow-sm btn-press">+20</button>
             </div>
           </div>
         </div>
 
-        <!-- 24 小時制日期＋時間選擇器 -->
+        <!-- 日期＋時鐘點選器 -->
         <div class="space-y-1.5">
           <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-600">時間（24 小時制）</label>
+            <label class="text-xs font-semibold text-slate-600">時間</label>
             <div class="flex gap-1">
               <button type="button" onclick="shiftPickerMinutes('feed', -30)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium btn-press">-30分</button>
               <button type="button" onclick="shiftPickerMinutes('feed', -15)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium btn-press">-15分</button>
               <button type="button" onclick="setPickerNow('feed', true)" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
             </div>
           </div>
-          <div id="picker-feed" class="grid grid-cols-[1fr_auto_auto] gap-1.5 items-center"></div>
+          <div id="picker-feed" class="grid grid-cols-[1fr_auto] gap-2 items-center"></div>
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-slate-600">備註（選填）</label>
+          <label class="text-xs font-semibold text-slate-600">備註</label>
           <input type="text" id="feedNote" placeholder="如：拍嗝順利、剩20ml沒喝完" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
         </div>
 
@@ -150,10 +152,10 @@
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-slate-100 space-y-2">
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-600">最近 3 筆喝奶 / 擠奶</span>
-          <button type="button" onclick="switchTab('history')" class="py-1.5 px-2 text-xs text-sky-600 font-semibold">修改或查看全部 →</button>
+          <button type="button" onclick="switchTab('history')" class="py-1.5 px-2 text-xs text-sky-600 font-semibold">查看全部 →</button>
         </div>
         <div id="miniFeedList" class="space-y-1.5 text-xs text-slate-600"></div>
       </div>
@@ -163,10 +165,7 @@
     <section id="view-diaper" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 space-y-4">
         <div class="space-y-1.5">
-          <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-600">小便狀態</label>
-            <span class="text-[11px] text-slate-400">單獨量體溫可留「無」</span>
-          </div>
+          <label class="text-xs font-semibold text-slate-600">小便狀態</label>
           <div class="grid grid-cols-4 gap-2">
             <button type="button" onclick="setUrine('無')" id="urine-none" class="py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-700 text-xs font-bold">無</button>
             <button type="button" onclick="setUrine('少量')" id="urine-low" class="py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-medium">少量</button>
@@ -211,12 +210,12 @@
           </div>
         </div>
 
-        <!-- 免打勾直覺體溫輸入區（有填入數值即自動記錄體溫，留空則不記） -->
+        <!-- 體溫輸入區 -->
         <div class="pt-3 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-slate-600">🌡️ 體溫紀錄（免打勾，有填即記）</label>
+            <label class="text-xs font-semibold text-slate-600">🌡️ 體溫</label>
             <div class="flex bg-slate-100 p-0.5 rounded-lg text-xs">
-              <button type="button" onclick="setTempMethod('耳溫')" id="btn-temp-ear" class="px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-2xs">耳溫</button>
+              <button type="button" onclick="setTempMethod('耳溫')" id="btn-temp-ear" class="px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-sm">耳溫</button>
               <button type="button" onclick="setTempMethod('腋溫')" id="btn-temp-armpit" class="px-3 py-1 rounded-md text-slate-500 font-medium">腋溫</button>
             </div>
           </div>
@@ -231,7 +230,6 @@
               <button type="button" onclick="adjustTemp(0.1)" class="w-11 h-11 rounded-xl bg-white border border-slate-200 font-bold text-sky-700 btn-press shrink-0">+0.1</button>
               <button type="button" onclick="clearTemp()" title="清除體溫" class="w-10 h-11 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-red-500 text-xs font-bold btn-press shrink-0">✕</button>
             </div>
-            <!-- 單手一鍵常用體溫快捷鍵 -->
             <div class="grid grid-cols-6 gap-1.5">
               <button type="button" onclick="setTempQuick(36.5)" class="py-2 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 text-xs font-semibold btn-press">36.5</button>
               <button type="button" onclick="setTempQuick(36.8)" class="py-2 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 text-xs font-semibold btn-press">36.8</button>
@@ -240,27 +238,27 @@
               <button type="button" onclick="setTempQuick(37.5)" class="py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold btn-press">37.5</button>
               <button type="button" onclick="setTempQuick(38.0)" class="py-2 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 text-xs font-semibold btn-press">38.0</button>
             </div>
-            <div class="text-[11px] text-slate-400 text-right" id="feverThresholdHint">目前發燒警示線：耳溫 ≥ 38.0°C（可於右上角設定調整）</div>
+            <div class="text-[11px] text-slate-400 text-right" id="feverThresholdHint">警示線：耳溫 ≥ 38.0°C</div>
             <div id="feverAlert" class="hidden p-3 rounded-xl bg-orange-50 border border-orange-300 text-orange-800 text-xs">
               <strong>🌡️ 體溫偏高警示：</strong>已達設定的發燒警示線，請留意轉轉的活動力、食慾與尿量，必要時每 1～2 小時複測或就醫評估。
             </div>
           </div>
         </div>
 
-        <!-- 24 小時制日期＋時間選擇器 -->
+        <!-- 日期＋時鐘點選器 -->
         <div class="space-y-1.5">
           <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-600">時間（24 小時制）</label>
+            <label class="text-xs font-semibold text-slate-600">時間</label>
             <div class="flex gap-1">
               <button type="button" onclick="shiftPickerMinutes('diaper', -15)" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-medium btn-press">-15分</button>
               <button type="button" onclick="setPickerNow('diaper', true)" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
             </div>
           </div>
-          <div id="picker-diaper" class="grid grid-cols-[1fr_auto_auto] gap-1.5 items-center"></div>
+          <div id="picker-diaper" class="grid grid-cols-[1fr_auto] gap-2 items-center"></div>
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-slate-600">備註（選填）</label>
+          <label class="text-xs font-semibold text-slate-600">備註</label>
           <input type="text" id="diaperNote" placeholder="如：紅屁屁擦護膚膏、炸屎..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
         </div>
 
@@ -269,10 +267,10 @@
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-slate-100 space-y-2">
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-600">最近 3 筆大小便 / 體溫</span>
-          <button type="button" onclick="switchTab('history')" class="py-1.5 px-2 text-xs text-sky-600 font-semibold">修改或查看全部 →</button>
+          <button type="button" onclick="switchTab('history')" class="py-1.5 px-2 text-xs text-sky-600 font-semibold">查看全部 →</button>
         </div>
         <div id="miniDiaperList" class="space-y-1.5 text-xs text-slate-600"></div>
       </div>
@@ -293,9 +291,7 @@
 
         <div id="sleepTimeSection" class="space-y-3">
           <div class="space-y-1.5">
-            <div class="flex justify-between items-center flex-wrap gap-1">
-              <label class="text-xs font-semibold text-slate-600">剛睡醒回填（自動推算入睡→現在）</label>
-            </div>
+            <label class="text-xs font-semibold text-slate-600">剛睡醒快捷</label>
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" onclick="setRetroSleep(30)" class="py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold border border-sky-100 btn-press">睡了 30 分</button>
               <button type="button" onclick="setRetroSleep(60)" class="py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold border border-sky-100 btn-press">睡了 1 小時</button>
@@ -305,27 +301,27 @@
 
           <div class="space-y-1.5">
             <div class="flex justify-between items-center">
-              <label class="text-xs font-semibold text-slate-600">入睡時間（24 小時制）</label>
+              <label class="text-xs font-semibold text-slate-600">入睡時間</label>
               <button type="button" onclick="setPickerNow('sleepStart', true)" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
             </div>
-            <div id="picker-sleepStart" class="grid grid-cols-[1fr_auto_auto] gap-1.5 items-center"></div>
+            <div id="picker-sleepStart" class="grid grid-cols-[1fr_auto] gap-2 items-center"></div>
           </div>
 
           <div class="space-y-1.5">
             <div class="flex justify-between items-center">
-              <label class="text-xs font-semibold text-slate-600">醒來時間（24 小時制）</label>
+              <label class="text-xs font-semibold text-slate-600">醒來時間</label>
               <button type="button" onclick="setPickerNow('sleepEnd', true)" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
             </div>
-            <div id="picker-sleepEnd" class="grid grid-cols-[1fr_auto_auto] gap-1.5 items-center"></div>
+            <div id="picker-sleepEnd" class="grid grid-cols-[1fr_auto] gap-2 items-center"></div>
           </div>
         </div>
 
         <div id="growthTimeSection" class="hidden space-y-1.5">
           <div class="flex justify-between items-center">
-            <label class="text-xs font-semibold text-slate-600">紀錄時間（24 小時制）</label>
-            <button type="button" onclick="setPickerNow('sleepStart', true)" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
+            <label class="text-xs font-semibold text-slate-600">時間</label>
+            <button type="button" onclick="setPickerNow('growthTime', true)" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold btn-press">現在</button>
           </div>
-          <div id="picker-growthTime" class="grid grid-cols-[1fr_auto_auto] gap-1.5 items-center"></div>
+          <div id="picker-growthTime" class="grid grid-cols-[1fr_auto] gap-2 items-center"></div>
         </div>
 
         <div id="growthSection" class="hidden grid grid-cols-3 gap-2">
@@ -359,7 +355,7 @@
       <div class="bg-gradient-to-br from-sky-600 to-cyan-700 rounded-2xl p-4 text-white shadow-md space-y-3">
         <div>
           <h2 class="font-bold text-base">📋 顧問討論 / 兒科回診摘要</h2>
-          <p class="text-xs text-sky-100 mt-0.5">自動合併即時紀錄與歷史總表（奶量、擠奶、大小便、體溫與體重），一鍵貼給 Gemini 討論</p>
+          <p class="text-xs text-sky-100 mt-0.5">一鍵整理近期奶量、排泄、體溫與成長，直接貼給 Gemini</p>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="copyReport(3)" class="py-2.5 px-2 rounded-xl bg-white text-sky-700 font-bold text-xs shadow-sm btn-press">
@@ -374,12 +370,12 @@
         </div>
       </div>
 
-      <!-- 成長與近 14 日喝奶量趨勢看板（自動合併即時紀錄＋歷史總表） -->
-      <div id="babyTrendCard" class="bg-white rounded-2xl p-4 border border-sky-100 shadow-2xs space-y-3">
+      <!-- 成長與近 14 日喝奶量趨勢看板 -->
+      <div id="babyTrendCard" class="bg-white rounded-2xl p-4 border border-sky-100 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">📈 哺育與成長趨勢摘要</h3>
-            <p id="babyTrendSubtitle" class="text-[11px] text-slate-500 mt-0.5">載入後自動統計（含最新即時紀錄）</p>
+            <h3 class="text-sm font-bold text-slate-800">📈 哺育與成長趨勢</h3>
+            <p id="babyTrendSubtitle" class="text-[11px] text-slate-500 mt-0.5">載入中...</p>
           </div>
           <span id="babyHistoryDaysBadge" class="text-[11px] bg-sky-50 text-sky-700 px-2.5 py-0.5 rounded-full font-semibold">0 天</span>
         </div>
@@ -399,16 +395,16 @@
         </div>
         <div id="milkSparklineWrap" class="hidden pt-1">
           <div class="flex justify-between items-center text-[10px] text-slate-500 mb-1">
-            <span>近 14 日每日喝奶量走勢（含最新紀錄）</span>
+            <span>近 14 日喝奶量走勢</span>
             <span id="milkSparklineRange"></span>
           </div>
           <div id="milkSparkline" class="w-full h-24 bg-sky-50/40 rounded-xl border border-sky-100 p-2"></div>
         </div>
       </div>
 
-      <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-2xs space-y-2.5">
+      <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-700">轉轉完整照護歷程（可編輯／刪除）</h3>
+          <h3 class="text-sm font-bold text-slate-700">照護歷程</h3>
           <span id="historyCountBadge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">共 0 筆</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -437,7 +433,7 @@
   </main>
 
   <!-- 編輯紀錄彈窗 -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="editModal" onclick="if (event.target === this) closeEditModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h3 class="font-bold text-base text-slate-800" id="editModalTitle">✏️ 修改紀錄</h3>
@@ -452,16 +448,16 @@
   </div>
 
   <!-- 設定彈窗 -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="settingsModal" onclick="if (event.target === this) closeSettings()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl max-h-[88vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-        <h3 class="font-bold text-base text-slate-800">⚙️ 系統與個人化設定</h3>
+        <h3 class="font-bold text-base text-slate-800">⚙️ 系統設定</h3>
         <button type="button" onclick="closeSettings()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3.5 text-xs">
         <div>
-          <label class="font-semibold text-slate-700">本機預設記錄人（區分爸爸 / 媽媽）</label>
+          <label class="font-semibold text-slate-700">預設記錄人</label>
           <div class="grid grid-cols-2 gap-2 mt-1.5">
             <button type="button" onclick="selectRecorder('媽媽')" id="rec-mom" class="py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-700 font-bold">媽媽 (Janine)</button>
             <button type="button" onclick="selectRecorder('爸爸')" id="rec-dad" class="py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium">爸爸 (思榮)</button>
@@ -470,20 +466,20 @@
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="font-semibold text-slate-700">耳溫發燒警示線 (°C)</label>
+            <label class="font-semibold text-slate-700">耳溫警示線 (°C)</label>
             <input type="number" step="0.1" id="cfgEarThreshold" value="38.0" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="font-semibold text-slate-700">腋溫發燒警示線 (°C)</label>
+            <label class="font-semibold text-slate-700">腋溫警示線 (°C)</label>
             <input type="number" step="0.1" id="cfgArmpitThreshold" value="37.5" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
           </div>
         </div>
 
         <details class="pt-2 border-t border-slate-100">
-          <summary class="font-semibold text-slate-500 cursor-pointer py-1 select-none">🔧 進階設定（雲端 API 網址）</summary>
+          <summary class="font-semibold text-slate-500 cursor-pointer py-1 select-none">🔧 進階設定</summary>
           <div class="mt-2 space-y-1.5">
             <div class="flex justify-between items-center">
-              <span class="text-[11px] text-slate-500">Google Apps Script /exec</span>
+              <span class="text-[11px] text-slate-500">雲端 API 網址</span>
               <button type="button" onclick="resetDefaultApiUrl()" class="py-1 px-2 text-[11px] text-sky-600 underline font-medium">恢復預設</button>
             </div>
             <input type="text" id="cfgApiUrl" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-[11px] bg-slate-50 text-slate-600" />
@@ -493,6 +489,45 @@
 
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="saveSettings()" class="w-full py-3 rounded-xl bg-sky-600 text-white font-bold text-sm">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24 小時制指針時鐘點選彈窗 -->
+  <div id="clockPickerModal" onclick="if (event.target === this) closeClockPicker()" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-[320px] w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span id="clockModeHint" class="text-xs font-bold text-sky-700">點選小時</span>
+        <button type="button" onclick="closeClockPicker()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <!-- 數位時間切換頭 -->
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" id="clockHourBtn" onclick="setClockMode('hour')" class="w-20 py-2 rounded-2xl text-3xl font-bold transition bg-sky-100 text-sky-700">12</button>
+        <span class="text-3xl font-bold text-slate-300">:</span>
+        <button type="button" id="clockMinBtn" onclick="setClockMode('minute')" class="w-20 py-2 rounded-2xl text-3xl font-bold transition bg-slate-100 text-slate-600">00</button>
+      </div>
+
+      <!-- 圓形時鐘錶盤 -->
+      <div class="flex justify-center">
+        <div id="clockDial" class="clock-dial relative w-64 h-64 rounded-full bg-slate-100/90 border border-slate-200/80">
+          <svg id="clockHandSvg" viewBox="0 0 256 256" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="clockNumbers" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <!-- 分鐘微調（保留高度避免切換時鐘面跳動） -->
+      <div id="clockMinAdjustRow" class="invisible flex items-center justify-center gap-2">
+        <button type="button" onclick="nudgeClockMinute(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold btn-press">-1 分</button>
+        <button type="button" onclick="nudgeClockMinute(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold btn-press">+1 分</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="setClockPickerToNow()" class="px-3 py-2.5 rounded-xl bg-sky-50 text-sky-700 font-bold text-xs btn-press">現在</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeClockPicker()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs btn-press">取消</button>
+          <button type="button" onclick="confirmClockPicker()" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs shadow-sm btn-press">確定</button>
+        </div>
       </div>
     </div>
   </div>
@@ -530,6 +565,7 @@
       sleepCategory: "日間小睡",
       editingItem: null,
       isMutating: false,
+      feedVolumeManuallyEdited: false,
       lastVisibleAt: Date.now(),
       touchedPickers: {},
       records: {
@@ -595,27 +631,19 @@
       return raw.slice(0, 10);
     }
 
-    // ==================== 24 小時制日期＋時間選擇元件 ====================
+    // ==================== 24 小時制日期＋時鐘點選元件 ====================
     function build24hPickerHtml(prefix, dateObj = new Date()) {
       const ymd = `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
       const hh = pad2(dateObj.getHours());
       const mm = pad2(dateObj.getMinutes());
-      const hourOpts = Array.from({ length: 24 }, (_, i) => {
-        const v = pad2(i);
-        return `<option value="${v}" ${v === hh ? "selected" : ""}>${v} 時</option>`;
-      }).join("");
-      const minOpts = Array.from({ length: 60 }, (_, i) => {
-        const v = pad2(i);
-        return `<option value="${v}" ${v === mm ? "selected" : ""}>${v} 分</option>`;
-      }).join("");
       return `
-        <input type="date" id="${prefix}_date" value="${ymd}" onchange="markPickerTouched('${prefix}')" class="rounded-xl border border-slate-200 px-2.5 py-2.5 text-sm bg-slate-50 font-medium text-slate-700 min-w-0" />
-        <select id="${prefix}_hour" onchange="markPickerTouched('${prefix}')" aria-label="24小時制小時" class="rounded-xl border border-slate-200 px-2 py-2.5 text-sm bg-slate-50 font-bold text-sky-800">
-          ${hourOpts}
-        </select>
-        <select id="${prefix}_min" onchange="markPickerTouched('${prefix}')" aria-label="分鐘" class="rounded-xl border border-slate-200 px-2 py-2.5 text-sm bg-slate-50 font-bold text-sky-800">
-          ${minOpts}
-        </select>
+        <input type="date" id="${prefix}_date" value="${ymd}" onchange="markPickerTouched('${prefix}')" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-slate-50 font-medium text-slate-700 min-w-0" />
+        <input type="hidden" id="${prefix}_hour" value="${hh}" />
+        <input type="hidden" id="${prefix}_min" value="${mm}" />
+        <button type="button" id="${prefix}_timeBtn" onclick="openClockPicker('${prefix}')" class="flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 px-3.5 py-2.5 text-sm font-bold text-sky-800 btn-press shrink-0">
+          <span>🕒</span>
+          <span id="${prefix}_timeText">${hh}:${mm}</span>
+        </button>
       `;
     }
 
@@ -635,11 +663,183 @@
       const dEl = document.getElementById(prefix + "_date");
       const hEl = document.getElementById(prefix + "_hour");
       const mEl = document.getElementById(prefix + "_min");
+      const tEl = document.getElementById(prefix + "_timeText");
       if (!dEl || !hEl || !mEl) return;
+      const hh = pad2(dateObj.getHours());
+      const mm = pad2(dateObj.getMinutes());
       dEl.value = `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
-      hEl.value = pad2(dateObj.getHours());
-      mEl.value = pad2(dateObj.getMinutes());
+      hEl.value = hh;
+      mEl.value = mm;
+      if (tEl) tEl.innerText = `${hh}:${mm}`;
       if (clearTouched) appState.touchedPickers[prefix] = false;
+    }
+
+    // ---- 互動式 24 小時制指針時鐘彈窗 ----
+    const clockState = { prefix: null, mode: "hour", hour: 12, minute: 0, dragging: false };
+
+    function openClockPicker(prefix) {
+      const hEl = document.getElementById(prefix + "_hour");
+      const mEl = document.getElementById(prefix + "_min");
+      clockState.prefix = prefix;
+      clockState.hour = hEl ? parseInt(hEl.value, 10) : new Date().getHours();
+      clockState.minute = mEl ? parseInt(mEl.value, 10) : new Date().getMinutes();
+      clockState.mode = "hour";
+      renderClockPicker();
+      document.getElementById("clockPickerModal").classList.remove("hidden");
+    }
+
+    function closeClockPicker() {
+      document.getElementById("clockPickerModal").classList.add("hidden");
+      clockState.prefix = null;
+      clockState.dragging = false;
+    }
+
+    function setClockMode(mode) {
+      clockState.mode = mode;
+      renderClockPicker();
+    }
+
+    function nudgeClockMinute(delta) {
+      clockState.minute = (clockState.minute + delta + 60) % 60;
+      renderClockPicker();
+    }
+
+    function setClockPickerToNow() {
+      const now = new Date();
+      clockState.hour = now.getHours();
+      clockState.minute = now.getMinutes();
+      renderClockPicker();
+    }
+
+    function confirmClockPicker() {
+      if (!clockState.prefix) return;
+      const prefix = clockState.prefix;
+      const hEl = document.getElementById(prefix + "_hour");
+      const mEl = document.getElementById(prefix + "_min");
+      const tEl = document.getElementById(prefix + "_timeText");
+      const hh = pad2(clockState.hour);
+      const mm = pad2(clockState.minute);
+      if (hEl) hEl.value = hh;
+      if (mEl) mEl.value = mm;
+      if (tEl) tEl.innerText = `${hh}:${mm}`;
+      appState.touchedPickers[prefix] = true;
+      closeClockPicker();
+    }
+
+    function renderClockPicker() {
+      const isHour = clockState.mode === "hour";
+      document.getElementById("clockModeHint").innerText = isHour ? "點選小時（外圈 1–12・內圈 00/13–23）" : "點選分鐘";
+      const hBtn = document.getElementById("clockHourBtn");
+      const mBtn = document.getElementById("clockMinBtn");
+      hBtn.innerText = pad2(clockState.hour);
+      mBtn.innerText = pad2(clockState.minute);
+      hBtn.className = `w-20 py-2 rounded-2xl text-3xl font-bold transition ${isHour ? "bg-sky-100 text-sky-700" : "bg-slate-100 text-slate-600"}`;
+      mBtn.className = `w-20 py-2 rounded-2xl text-3xl font-bold transition ${!isHour ? "bg-sky-100 text-sky-700" : "bg-slate-100 text-slate-600"}`;
+      document.getElementById("clockMinAdjustRow").classList.toggle("invisible", isHour);
+
+      const cx = 128, cy = 128, outerR = 102, innerR = 66;
+      const numbersEl = document.getElementById("clockNumbers");
+      const handSvg = document.getElementById("clockHandSvg");
+
+      let handAngleDeg = 0;
+      let handRadius = outerR;
+      let html = "";
+
+      if (isHour) {
+        const isInner = clockState.hour === 0 || clockState.hour >= 13;
+        handRadius = isInner ? innerR : outerR;
+        handAngleDeg = (clockState.hour % 12) * 30;
+
+        // 外圈：12, 1..11
+        for (let i = 0; i < 12; i++) {
+          const val = i === 0 ? 12 : i;
+          const rad = (i * 30 - 90) * Math.PI / 180;
+          const x = cx + outerR * Math.cos(rad);
+          const y = cy + outerR * Math.sin(rad);
+          const sel = clockState.hour === val;
+          html += `<div style="left:${x}px;top:${y}px" class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${sel ? "bg-sky-600 text-white shadow-sm" : "text-slate-700"}">${pad2(val)}</div>`;
+        }
+        // 內圈：00, 13..23
+        for (let i = 0; i < 12; i++) {
+          const val = i === 0 ? 0 : i + 12;
+          const rad = (i * 30 - 90) * Math.PI / 180;
+          const x = cx + innerR * Math.cos(rad);
+          const y = cy + innerR * Math.sin(rad);
+          const sel = clockState.hour === val;
+          html += `<div style="left:${x}px;top:${y}px" class="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold ${sel ? "bg-sky-600 text-white shadow-sm" : "text-slate-500"}">${pad2(val)}</div>`;
+        }
+      } else {
+        handAngleDeg = clockState.minute * 6;
+        handRadius = outerR;
+        for (let i = 0; i < 12; i++) {
+          const val = i * 5;
+          const rad = (i * 30 - 90) * Math.PI / 180;
+          const x = cx + outerR * Math.cos(rad);
+          const y = cy + outerR * Math.sin(rad);
+          const sel = clockState.minute === val;
+          html += `<div style="left:${x}px;top:${y}px" class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${sel ? "bg-sky-600 text-white shadow-sm" : "text-slate-700"}">${pad2(val)}</div>`;
+        }
+      }
+
+      const handRad = (handAngleDeg - 90) * Math.PI / 180;
+      const hx = cx + handRadius * Math.cos(handRad);
+      const hy = cy + handRadius * Math.sin(handRad);
+      const showSubDot = !isHour && clockState.minute % 5 !== 0;
+
+      handSvg.innerHTML = `
+        <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"></line>
+        <circle cx="${cx}" cy="${cy}" r="4.5" fill="#0284C7"></circle>
+        ${showSubDot ? `<circle cx="${hx}" cy="${hy}" r="14" fill="#0284C7" opacity="0.9"></circle><circle cx="${hx}" cy="${hy}" r="3" fill="#FFFFFF"></circle>` : ""}
+      `;
+      numbersEl.innerHTML = html;
+    }
+
+    function updateClockFromPointer(e) {
+      const dial = document.getElementById("clockDial");
+      const rect = dial.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      const dist = Math.hypot(dx, dy);
+      const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+
+      if (clockState.mode === "hour") {
+        const sector = Math.round(deg / 30) % 12;
+        const threshold = rect.width * 0.328; // (102 + 66) / 2 / 256
+        clockState.hour = dist < threshold ? (sector === 0 ? 0 : sector + 12) : (sector === 0 ? 12 : sector);
+      } else {
+        clockState.minute = Math.round(deg / 6) % 60;
+      }
+      renderClockPicker();
+    }
+
+    function bindClockDialEvents() {
+      const dial = document.getElementById("clockDial");
+      if (!dial || dial.dataset.bound) return;
+      dial.dataset.bound = "1";
+      dial.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        clockState.dragging = true;
+        if (dial.setPointerCapture) {
+          try { dial.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updateClockFromPointer(e);
+      });
+      dial.addEventListener("pointermove", e => {
+        if (!clockState.dragging) return;
+        e.preventDefault();
+        updateClockFromPointer(e);
+      });
+      const finishPointer = e => {
+        if (!clockState.dragging) return;
+        clockState.dragging = false;
+        if (clockState.mode === "hour") {
+          setTimeout(() => {
+            if (clockState.prefix && clockState.mode === "hour") setClockMode("minute");
+          }, 140);
+        }
+      };
+      dial.addEventListener("pointerup", finishPointer);
+      dial.addEventListener("pointercancel", () => { clockState.dragging = false; });
     }
 
     function setPickerNow(prefix, notify = false) {
@@ -733,6 +933,7 @@
         milkRow.classList.add("hidden");
         noteEl.placeholder = "如：雙邊電動 20 分鐘、放冷藏備明日喝";
       }
+      appState.feedVolumeManuallyEdited = false;
       document.getElementById("feedVolume").value = getLastVolumeForType(type);
     }
 
@@ -752,6 +953,7 @@
       let val = parseInt(input.value || "0", 10) + delta;
       if (val < 0) val = 0;
       input.value = val;
+      appState.feedVolumeManuallyEdited = true;
     }
 
     async function submitFeed() {
@@ -773,6 +975,7 @@
       };
 
       document.getElementById("feedNote").value = "";
+      appState.feedVolumeManuallyEdited = false;
       setPickerNow("feed", false);
       await sendCloudMutation("喝奶與擠奶", "create", record);
     }
@@ -839,13 +1042,13 @@
       const btnArm = document.getElementById("btn-temp-armpit");
 
       if (method === "耳溫") {
-        btnEar.className = "px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-2xs";
+        btnEar.className = "px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-sm";
         btnArm.className = "px-3 py-1 rounded-md text-slate-500 font-medium";
-        document.getElementById("feverThresholdHint").innerText = `目前發燒警示線：耳溫 ≥ ${appState.earThreshold.toFixed(1)}°C（可於右上角設定調整）`;
+        document.getElementById("feverThresholdHint").innerText = `警示線：耳溫 ≥ ${appState.earThreshold.toFixed(1)}°C`;
       } else {
-        btnArm.className = "px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-2xs";
+        btnArm.className = "px-3 py-1 rounded-md bg-white text-sky-700 font-bold shadow-sm";
         btnEar.className = "px-3 py-1 rounded-md text-slate-500 font-medium";
-        document.getElementById("feverThresholdHint").innerText = `目前發燒警示線：腋溫 ≥ ${appState.armpitThreshold.toFixed(1)}°C（可於右上角設定調整）`;
+        document.getElementById("feverThresholdHint").innerText = `警示線：腋溫 ≥ ${appState.armpitThreshold.toFixed(1)}°C`;
       }
       checkFever();
     }
@@ -961,11 +1164,16 @@
         const w = document.getElementById("growthWeight").value;
         const h = document.getElementById("growthHeight").value;
         const hc = document.getElementById("growthHead").value;
+        if (!w && !h && !hc && !note) {
+          return showToast("請至少輸入體重、身高、頭圍或備註");
+        }
         const parts = [];
         if (w) parts.push(`體重:${w}kg`);
         if (h) parts.push(`身高:${h}cm`);
         if (hc) parts.push(`頭圍:${hc}cm`);
         note = [parts.join(" / "), note].filter(Boolean).join(" - ");
+      } else if (!note) {
+        return showToast("請輸入疫苗或就醫備忘內容");
       }
 
       const record = {
@@ -1121,7 +1329,9 @@
       renderMiniFeedList();
       renderMiniDiaperList();
       renderHistory();
-      document.getElementById("feedVolume").value = getLastVolumeForType(appState.feedType);
+      if (!appState.feedVolumeManuallyEdited) {
+        document.getElementById("feedVolume").value = getLastVolumeForType(appState.feedType);
+      }
     }
 
     // ==================== 編輯與刪除（編輯彈窗同樣使用 24 小時制） ====================
@@ -1159,8 +1369,8 @@
             <input type="number" id="ed_vol" value="${escapeHtml(item["容量(ml)"] || 0)}" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
           </div>
           <div>
-            <label class="font-semibold text-slate-700">時間（24 小時制）</label>
-            <div class="mt-1 grid grid-cols-[1fr_auto_auto] gap-1.5 items-center">${build24hPickerHtml("ed_time", itemDate)}</div>
+            <label class="font-semibold text-slate-700">時間</label>
+            <div class="mt-1 grid grid-cols-[1fr_auto] gap-2 items-center">${build24hPickerHtml("ed_time", itemDate)}</div>
           </div>
           <div>
             <label class="font-semibold text-slate-700">備註</label>
@@ -1196,8 +1406,8 @@
             </div>
           </div>
           <div>
-            <label class="font-semibold text-slate-700">時間（24 小時制）</label>
-            <div class="mt-1 grid grid-cols-[1fr_auto_auto] gap-1.5 items-center">${build24hPickerHtml("ed_time", itemDate)}</div>
+            <label class="font-semibold text-slate-700">時間</label>
+            <div class="mt-1 grid grid-cols-[1fr_auto] gap-2 items-center">${build24hPickerHtml("ed_time", itemDate)}</div>
           </div>
           <div>
             <label class="font-semibold text-slate-700">備註</label>
@@ -1213,8 +1423,8 @@
             </select>
           </div>
           <div>
-            <label class="font-semibold text-slate-700">開始時間（24 小時制）</label>
-            <div class="mt-1 grid grid-cols-[1fr_auto_auto] gap-1.5 items-center">${build24hPickerHtml("ed_start", itemDate)}</div>
+            <label class="font-semibold text-slate-700">開始時間</label>
+            <div class="mt-1 grid grid-cols-[1fr_auto] gap-2 items-center">${build24hPickerHtml("ed_start", itemDate)}</div>
           </div>
           <div>
             <label class="font-semibold text-slate-700">時長 (分鐘)</label>
@@ -1289,6 +1499,13 @@
         record["類型"] = document.getElementById("ed_stype").value;
         record["開始時間"] = getPickerValue("ed_start");
         record["時長(分鐘)"] = document.getElementById("ed_dur").value;
+        const durNum = parseInt(record["時長(分鐘)"] || "0", 10);
+        const dStart = parseDateSafe(record["開始時間"]);
+        if (dStart && durNum > 0) {
+          record["結束時間"] = getLocalDateTimeString(new Date(dStart.getTime() + durNum * 60000)).replace("T", " ");
+        } else {
+          record["結束時間"] = record["開始時間"];
+        }
         record["備註"] = document.getElementById("ed_note").value.trim();
       } else if (sheetName === "歷史每日總表") {
         const dDrink = document.getElementById("ed_d_drink").value.trim();
@@ -1757,7 +1974,7 @@
             <span class="text-slate-400 font-normal">${g.items.length} 筆</span>
           </div>
           ${g.items.map(item => `
-            <div class="bg-white rounded-xl p-3 border border-slate-100 shadow-2xs flex justify-between items-start gap-2">
+            <div class="bg-white rounded-xl p-3 border border-slate-100 shadow-sm flex justify-between items-start gap-2">
               <div class="space-y-1 flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${item.badgeColor}">${escapeHtml(item.badge)}</span>
@@ -1918,6 +2135,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       if (window.lucide && lucide.createIcons) lucide.createIcons();
       initAll24hPickers();
+      bindClockDialEvents();
       setUrine("無");
       setTempMethod(appState.tempMethod);
       syncFromCloud(false);
